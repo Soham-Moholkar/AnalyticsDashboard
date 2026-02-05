@@ -190,10 +190,6 @@ npm test
 
 Feel free to submit issues and enhancement requests!
 
-## 📄 License
 
-MIT License
 
-## 👨‍💻 Author
 
-Data Science Course Project - Semester 3
