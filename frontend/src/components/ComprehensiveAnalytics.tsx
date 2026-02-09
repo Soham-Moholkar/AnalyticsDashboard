@@ -65,6 +65,7 @@ export default function ComprehensiveAnalytics({ symbol }: ComprehensiveAnalytic
   const [levels, setLevels] = useState<SupportResistance | null>(null)
   const [risk, setRisk] = useState<RiskMetrics | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [warning, setWarning] = useState<string | null>(null)
 
   useEffect(() => {
     loadAllAnalytics()
@@ -73,6 +74,7 @@ export default function ComprehensiveAnalytics({ symbol }: ComprehensiveAnalytic
   const loadAllAnalytics = async () => {
     setLoading(true)
     setError(null)
+    setWarning(null)
 
     try {
       const [infoRes, ratiosRes, trendRes, levelsRes, riskRes] = await Promise.allSettled([
@@ -83,24 +85,48 @@ export default function ComprehensiveAnalytics({ symbol }: ComprehensiveAnalytic
         fetch(`http://localhost:8000/api/analytics/risk-metrics/${symbol}`)
       ])
 
+      let didLoad = false
+      let didFail = false
+
       if (infoRes.status === 'fulfilled' && infoRes.value.ok) {
         setStockInfo(await infoRes.value.json())
+        didLoad = true
+      } else {
+        didFail = true
       }
 
       if (ratiosRes.status === 'fulfilled' && ratiosRes.value.ok) {
         setRatios(await ratiosRes.value.json())
+        didLoad = true
+      } else {
+        didFail = true
       }
 
       if (trendRes.status === 'fulfilled' && trendRes.value.ok) {
         setTrend(await trendRes.value.json())
+        didLoad = true
+      } else {
+        didFail = true
       }
 
       if (levelsRes.status === 'fulfilled' && levelsRes.value.ok) {
         setLevels(await levelsRes.value.json())
+        didLoad = true
+      } else {
+        didFail = true
       }
 
       if (riskRes.status === 'fulfilled' && riskRes.value.ok) {
         setRisk(await riskRes.value.json())
+        didLoad = true
+      } else {
+        didFail = true
+      }
+
+      if (!didLoad && didFail) {
+        setError('Failed to load analytics data')
+      } else if (didFail) {
+        setWarning('Some analytics data could not be loaded.')
       }
     } catch (err) {
       setError('Failed to load analytics data')
@@ -160,6 +186,11 @@ export default function ComprehensiveAnalytics({ symbol }: ComprehensiveAnalytic
 
   return (
     <div className="space-y-6">
+      {warning && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <p className="text-yellow-800">{warning}</p>
+        </div>
+      )}
       {/* Stock Info Section */}
       {stockInfo && (
         <div className="bg-white rounded-lg shadow-md p-6">
