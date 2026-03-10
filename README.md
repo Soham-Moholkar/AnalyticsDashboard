@@ -1,6 +1,7 @@
 # NSE Stock Analysis Dashboard
 
-A full-stack web application for analyzing Indian stocks using NSE data with ML-powered predictions.
+A full-stack web application for analyzing Indian stocks using NSE data with ML-powered predictions. data science course project
+
 
 ## 🚀 Features
 
